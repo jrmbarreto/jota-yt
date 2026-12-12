@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jota no YouTube</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111214; color: #f2f0ec;
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; text-align: center; }
+  main { max-width: 360px; width: 100%; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; }
+  p { color: #b9b6b0; margin: 0 0 24px; }
+  a { display: block; padding: 15px 18px; border-radius: 12px; text-decoration: none; font-weight: 600; margin-bottom: 12px; }
+  .app { background: #ff0033; color: #fff; }
+  .web { border: 1px solid #3a3c40; color: #f2f0ec; }
+  .hint { font-size: 14px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t">Abrindo o YouTube…</h1>
+  <p id="s">Se o app não abrir sozinho, toque no botão.</p>
+  <a class="app" id="app" href="https://www.youtube.com/@jotajota_dj?sub_confirmation=1">Abrir no app do YouTube</a>
+  <a class="web" id="web" href="https://www.youtube.com/@jotajota_dj?sub_confirmation=1">Abrir no navegador</a>
+  <p class="hint" id="h" hidden>No Instagram: toque em ⋯ no canto e escolha "Abrir no navegador externo".</p>
+</main>
+<script>
+{
+  // Jota's YouTube link. No parameter: the channel with the subscribe prompt. ?v=VIDEO_ID: that video.
+  const CHANNEL = '@jotajota_dj';
+  const v = (new URLSearchParams(location.search).get('v') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);
+  const path = v ? `www.youtube.com/watch?v=${v}` : `www.youtube.com/${CHANNEL}?sub_confirmation=1`;
+  const web = `https://${path}`;
+  const ua = navigator.userAgent;
+  const android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const app = android
+    ? `intent://${path}#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=${encodeURIComponent(web)};end`
+    : `youtube://${path}`;
+  document.getElementById('web').href = web;
+  document.getElementById('app').href = ios || android ? app : web;
+  if (v) document.getElementById('t').textContent = 'Abrindo o set no YouTube…';
+  if (!ios && !android) { location.replace(web); }
+  else {
+    location.href = app;
+    // Still here after a moment: the app didn't open (Instagram blocked it or YouTube isn't installed).
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') {
+        document.getElementById('t').textContent = 'Jota no YouTube';
+        document.getElementById('s').textContent = 'O app não abriu daqui. Toque no botão vermelho ou abra no navegador.';
+        if (/Instagram/i.test(ua)) document.getElementById('h').hidden = false;
+      }
+    }, 1500);
+  }
+}
+</script>
+</body>
+</html>
